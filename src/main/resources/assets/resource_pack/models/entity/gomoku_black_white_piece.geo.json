@@ -1,0 +1,38 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.gomoku_black_white_piece",
+				"texture_width": 32,
+				"texture_height": 32,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 1.5,
+				"visible_bounds_offset": [0, 0.25, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [-1, 0, -1],
+					"cubes": [
+						{"origin": [1, 1, -2], "size": [1, 1, 3], "uv": [15, 7]},
+						{"origin": [2, 0, -2], "size": [1, 1, 3], "uv": [0, 13]},
+						{"origin": [-4, 0, -2], "size": [1, 1, 3], "uv": [9, 13]},
+						{"origin": [-2, 0, 2], "size": [3, 1, 1], "uv": [18, 15]},
+						{"origin": [-2, 0, -4], "size": [3, 1, 1], "uv": [18, 12]},
+						{"origin": [-2, 1, -3], "size": [3, 1, 4], "uv": [0, 7]},
+						{"origin": [1, 0, -3], "size": [1, 1, 1], "uv": [18, 21]},
+						{"origin": [-3, 0, -3], "size": [1, 1, 1], "uv": [5, 23]},
+						{"origin": [1, 0, 1], "size": [1, 1, 1], "uv": [0, 23]},
+						{"origin": [-3, 0, 1], "size": [1, 1, 1], "uv": [10, 23]},
+						{"origin": [-3, 0, -2], "size": [1, 1, 3], "uv": [17, 0]},
+						{"origin": [-2, 1, 1], "size": [3, 1, 1], "uv": [18, 18]},
+						{"origin": [-2, 0, -3], "size": [3, 1, 5], "uv": [0, 0]},
+						{"origin": [-3, 1, -2], "size": [1, 1, 3], "uv": [9, 18]},
+						{"origin": [1, 0, -2], "size": [1, 1, 3], "uv": [0, 18]}
+					]
+				}
+			]
+		}
+	]
+}
