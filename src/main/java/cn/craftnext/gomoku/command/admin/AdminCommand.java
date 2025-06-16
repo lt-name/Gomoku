@@ -2,6 +2,7 @@ package cn.craftnext.gomoku.command.admin;
 
 import cn.craftnext.gomoku.command.BaseCommand;
 import cn.craftnext.gomoku.command.admin.sub.ClearChessboardSubCommand;
+import cn.craftnext.gomoku.command.admin.sub.ConfigChessboardSubCommand;
 import cn.craftnext.gomoku.command.admin.sub.PlaceChessboardSubCommand;
 import cn.nukkit.Player;
 import cn.nukkit.command.CommandSender;
@@ -17,6 +18,7 @@ public class AdminCommand extends BaseCommand {
         this.setPermission("gomoku.admin");
 
         this.addSubCommand(new PlaceChessboardSubCommand("PlaceChessboard"));
+        this.addSubCommand(new ConfigChessboardSubCommand("ConfigChessboard"));
         this.addSubCommand(new ClearChessboardSubCommand("ClearChessboard"));
     }
 

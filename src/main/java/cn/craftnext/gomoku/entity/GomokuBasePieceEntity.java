@@ -8,6 +8,7 @@ import cn.nukkit.level.format.FullChunk;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.nbt.tag.CompoundTag;
 import lombok.Getter;
+import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.ref.SoftReference;
@@ -24,6 +25,7 @@ public abstract class GomokuBasePieceEntity extends Entity implements CustomEnti
     private int chessboardX = -1;
     private int chessboardZ = -1;
 
+    @Setter
     @Getter
     private boolean isPlace = false;
 
@@ -82,11 +84,15 @@ public abstract class GomokuBasePieceEntity extends Entity implements CustomEnti
             if (this.age > 10) {
                 this.close();
             }
-            return true;
+            return false;
         }
 
         if (this.getChose() != null) {
             Player player = this.getChose();
+            if (!player.isOnline() || !player.isAlive() || player.getLevel() != this.getLevel() || player.distance(this) > 5) {
+                this.close();
+                return false;
+            }
             double yaw = Math.toRadians(player.yaw);
             double pitch = Math.toRadians(player.pitch);
 
@@ -110,12 +116,11 @@ public abstract class GomokuBasePieceEntity extends Entity implements CustomEnti
                 if (Math.abs(intersectX - chessboardEntity.getX()) < 1.7
                         && Math.abs(intersectZ - chessboardEntity.getZ()) < 1.7) {
                     Vector3 now = new Vector3(intersectX, y0, intersectZ);
-                    GomokuChessboardEntity entity = chessboardEntity;
                     Vector3 closestPoint = null;
                     double closestDistance = Integer.MAX_VALUE;
                     int cx = 0;
                     int cz = 0;
-                    for (Vector3[] points : entity.getPoints()) {
+                    for (Vector3[] points : chessboardEntity.getPoints()) {
                         for (Vector3 p : points) {
                             double distance = p.distance(now);
                             if (distance < closestDistance && chessboardEntity.getPieces()[cx][cz] == null) {
@@ -176,8 +181,6 @@ public abstract class GomokuBasePieceEntity extends Entity implements CustomEnti
         }
 
         chessboardEntity.placePiece(this.chessboardX, this.chessboardZ, this);
-
-        this.teleport(new Vector3(this.x, chessboardEntity.getY() + 0.02, this.z), null);
     }
 
     @Override

@@ -8,6 +8,8 @@ import cn.nukkit.level.Position;
 import cn.nukkit.level.format.FullChunk;
 import cn.nukkit.math.Vector3;
 import cn.nukkit.nbt.tag.CompoundTag;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.lang.ref.SoftReference;
 import java.util.LinkedList;
@@ -28,7 +30,12 @@ public class GomokuStoneBasketEntity extends Entity implements CustomEntity {
     private static final float PIECE_SPAWN_RADIUS = 0.13f;
     private static final int MAX_PIECE_COUNT = 10;
 
+    @Setter
+    @Getter
+    private boolean allowSpawnPiece = true;
+
     private SoftReference<GomokuChessboardEntity> parent;
+    @Getter
     private final List<GomokuBasePieceEntity> pieces = new LinkedList<>();
 
     private final int type;
@@ -117,7 +124,7 @@ public class GomokuStoneBasketEntity extends Entity implements CustomEntity {
         }
 
         //补充棋子
-        if (currentTick % 40 == 0 && this.getParent() != null) {
+        if (this.allowSpawnPiece && currentTick % 40 == 0 && this.getParent() != null) {
             this.pieces.removeIf(entity -> entity.isClosed() || entity.isPlace());
             this.spawnPiece(MAX_PIECE_COUNT - this.pieces.size());
         }

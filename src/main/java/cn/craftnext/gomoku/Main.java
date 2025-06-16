@@ -2,13 +2,19 @@ package cn.craftnext.gomoku;
 
 import cn.craftnext.gomoku.command.admin.AdminCommand;
 import cn.craftnext.gomoku.entity.*;
+import cn.craftnext.gomoku.utils.FormHelper;
+import cn.nukkit.Player;
 import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.custom.EntityManager;
 import cn.nukkit.event.EventHandler;
 import cn.nukkit.event.Listener;
 import cn.nukkit.event.player.PlayerInteractEntityEvent;
 import cn.nukkit.plugin.PluginBase;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import lombok.Getter;
+
+import java.util.concurrent.TimeUnit;
 
 /**
  * @author LT_Name
@@ -17,6 +23,10 @@ public class Main extends PluginBase implements Listener {
 
     @Getter
     private static Main instance;
+
+    private final Cache<Player, Boolean> clickCache = CacheBuilder.newBuilder()
+            .expireAfterWrite(500, TimeUnit.MILLISECONDS)
+            .build();
 
     @Override
     public void onLoad() {
@@ -55,11 +65,29 @@ public class Main extends PluginBase implements Listener {
                 return;
             }
             if (!piece.isPlace()) {
-                if (piece.getChose() == event.getPlayer()) {
-                    piece.placePiece();
-                } else if (piece.getChose() == null && chessboardEntity.getCurrentPlayerType() == piece.getType()) {
-                    piece.setChose(event.getPlayer());
+                Player player = event.getPlayer();
+                if (this.clickCache.getIfPresent(player) != null) {
+                    return;
                 }
+                this.clickCache.put(player, true);
+                if (piece.getChose() == player) {
+                    piece.placePiece();
+                } else if (piece.getChose() == null) {
+                    if (chessboardEntity.getCurrentPlayerType() == piece.getType()) {
+                        piece.setChose(player);
+                    } else {
+                        player.sendTitle("", "还未轮到" + (piece.getType() == 0 ? "白棋" : "黑棋") + "回合", 10, 30, 5);
+                    }
+                }
+            }
+        } else if (entity instanceof GomokuChessboardEntity chessboardEntity) {
+            Player player = event.getPlayer();
+            if (player.isSneaking()) {
+                if (this.clickCache.getIfPresent(player) != null) {
+                    return;
+                }
+                this.clickCache.put(player, true);
+                FormHelper.showChessboardAdmin(player, chessboardEntity);
             }
         }
     }
