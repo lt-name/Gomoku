@@ -46,6 +46,7 @@ public class MediumAI extends BaseAI { //
     public int[] findBestMove() {
         this.updateBoard();
 
+        // AI是否有必胜的位置
         for (int i = 0; i < boardSize; i++) {
             for (int j = 0; j < boardSize; j++) {
                 if (isEmpty(board, i, j)) {
@@ -59,6 +60,7 @@ public class MediumAI extends BaseAI { //
             }
         }
 
+        // 玩家是否有必胜的位置
         for (int i = 0; i < boardSize; i++) {
             for (int j = 0; j < boardSize; j++) {
                 if (isEmpty(board, i, j)) {

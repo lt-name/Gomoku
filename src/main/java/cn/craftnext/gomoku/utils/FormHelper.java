@@ -23,7 +23,7 @@ public class FormHelper {
 
         custom.addElement(new ElementLabel("五子棋设置")); // 0
         custom.addElement(new ElementDropdown("游戏模式", List.of("玩家对战", "人机对战"), chessboardEntity.getGameMode())); // 1
-        custom.addElement(new ElementStepSlider("人机模式AI难度", List.of("简单", "中等", "困难(未实现)"), chessboardEntity.getAiLevel())); // 2
+        custom.addElement(new ElementStepSlider("人机模式AI难度", List.of("简单", "中等", "困难(实验性)"), chessboardEntity.getAiLevel())); // 2
 
         custom.onResponded((response, cp) -> {
             int i = response.getDropdownResponse(1).getElementID();

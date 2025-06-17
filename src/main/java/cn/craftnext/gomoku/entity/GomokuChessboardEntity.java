@@ -159,6 +159,10 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         this.whiteBasket.close();
         this.blackBasket.close();
 
+        if (this.ai != null) {
+            this.ai.close();
+        }
+
         super.close();
     }
 
@@ -174,6 +178,9 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
             this.whiteBasket.getPieces().clear();
         } else {
             this.whiteBasket.setAllowSpawnPiece(true);
+            if (this.ai != null) {
+                this.ai.close();
+            }
         }
     }
 
@@ -186,6 +193,9 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
                     return;
                 }
                 if (this.ai == null || this.aiLevel != this.ai.getLevel()) {
+                    if (this.ai != null) {
+                        this.ai.close();
+                    }
                     switch (this.aiLevel) {
                         case 1:
                             this.ai = new MediumAI(this);

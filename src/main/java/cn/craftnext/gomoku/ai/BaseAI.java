@@ -41,4 +41,16 @@ public abstract class BaseAI {
 
     public abstract int[] findBestMove();
 
+    public void close() {
+        this.board = null;
+        if (this.temporaryBlackPiece != null) {
+            this.temporaryBlackPiece.close();
+            this.temporaryBlackPiece = null;
+        }
+        if (this.temporaryWhitePiece != null) {
+            this.temporaryWhitePiece.close();
+            this.temporaryWhitePiece = null;
+        }
+    }
+
 }

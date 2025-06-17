@@ -49,6 +49,8 @@ public class Main extends PluginBase implements Listener {
         this.getServer().getCommandMap().register("gomokuadmin", new AdminCommand("GomokuAdmin", "五子棋管理命令"));
 
         this.getServer().getPluginManager().registerEvents(this, this);
+
+        this.getLogger().info("五子棋插件已加载");
     }
 
     @Override
