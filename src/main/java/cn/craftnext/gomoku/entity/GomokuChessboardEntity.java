@@ -6,6 +6,7 @@ import cn.craftnext.gomoku.ai.EasyAI;
 import cn.craftnext.gomoku.ai.HardAI;
 import cn.craftnext.gomoku.ai.MediumAI;
 import cn.craftnext.gomoku.utils.Utils;
+import cn.nukkit.Player;
 import cn.nukkit.Server;
 import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.custom.CustomEntity;
@@ -49,15 +50,13 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
 
     @Getter
     private List<GomokuBasePieceEntity> pieceEntities = new ArrayList<>();
-    private GomokuStoneBasketEntity whiteBasket;
-    private GomokuStoneBasketEntity blackBasket;
+    private final GomokuStoneBasketEntity whiteBasket;
+    private final GomokuStoneBasketEntity blackBasket;
 
     @Getter
     private GomokuBasePieceEntity[][] pieces = new GomokuBasePieceEntity[15][15];
 
     private GomokuPlacePointEntity lastPoint = null;
-    private int lastX;
-    private int lastZ;
 
     @Getter
     private int currentPlayerType = 1;
@@ -66,12 +65,19 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
     private int lastOperateTick = 0;
 
     @Getter
-    private int gameMode = 0;
+    private int gameMode = -1;
     @Setter
     @Getter
     private int aiLevel = 1;
 
+    @Getter
+    private Player blackPlayer = null;
+    @Getter
+    private Player whitePlayer = null;
+
     private BaseAI ai = null;
+
+    private int showMessageTick = 0;
 
     public GomokuChessboardEntity(FullChunk chunk, CompoundTag nbt) {
         super(chunk, nbt);
@@ -80,6 +86,10 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
 
         this.gameMode = nbt.getInt("gameMode");
         this.aiLevel = nbt.getInt("aiLevel");
+
+        this.setNameTag("");
+        this.setNameTagAlwaysVisible(false);
+        this.setNameTagVisible(false);
 
         //以棋盘中心开始，生成15*15的棋子放置坐标
         Position add = this.getPosition().add(0, 0.05, 0);
@@ -104,6 +114,8 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         this.blackBasket = new GomokuStoneBasketEntity(this.getChunk(), Entity.getDefaultNBT(center.add(-1.7, 0, -1.7)).putInt("type", 1));
         this.blackBasket.setParent(this);
         this.blackBasket.spawnToAll();
+
+        this.setGameMode(this.gameMode);
 
         /*for (int i = 0; i < 15; i++) {
             for (int j = 0; j < 15; j++) {
@@ -166,6 +178,55 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         super.close();
     }
 
+    public void setBlackPlayer(Player blackPlayer) {
+        this.blackPlayer = blackPlayer;
+
+        this.blackBasket.setNameTag("当前棋手：" + this.blackPlayer.getName());
+        this.blackBasket.setNameTagAlwaysVisible(true);
+        this.blackBasket.setNameTagVisible(true);
+
+        if (this.gameMode == 1) {
+            this.checkAI();
+            this.whiteBasket.setNameTag("当前棋手：" + this.ai.getName() + "AI");
+            this.whiteBasket.setNameTagAlwaysVisible(true);
+            this.whiteBasket.setNameTagVisible(true);
+        }
+    }
+
+    public void setWhitePlayer(Player whitePlayer) {
+        if (this.gameMode == 1) {
+            return;
+        }
+        this.whitePlayer = whitePlayer;
+
+        this.whiteBasket.setNameTag("当前棋手：" + this.whitePlayer.getName());
+        this.whiteBasket.setNameTagAlwaysVisible(true);
+        this.whiteBasket.setNameTagVisible(true);
+    }
+
+    /**
+     * 检查并初始化AI类
+     */
+    public void checkAI() {
+        if (this.ai == null || this.aiLevel != this.ai.getLevel()) {
+            if (this.ai != null) {
+                this.ai.close();
+            }
+            switch (this.aiLevel) {
+                case 1:
+                    this.ai = new MediumAI(this);
+                    break;
+                case 2:
+                    this.ai = new HardAI(this);
+                    break;
+                case 0:
+                default:
+                    this.ai = new EasyAI(this);
+                    break;
+            }
+        }
+    }
+
     public void setGameMode(int gameMode) {
         if (gameMode == this.gameMode) {
             return;
@@ -181,34 +242,25 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
             if (this.ai != null) {
                 this.ai.close();
             }
+            this.whiteBasket.setNameTag("");
         }
     }
 
     public void switchPlayer() {
+        if (this.currentPlayerType == -1) { //游戏结束
+            return;
+        }
+
         this.currentPlayerType = this.currentPlayerType == 0 ? 1 : 0;
         if (this.currentPlayerType == 0 && this.gameMode == 1) {
-            //等待胜利检查，顺便随机延迟下，避免ai秒走影响玩家体验
+            //随机延迟下，避免ai秒走影响玩家体验
             Server.getInstance().getScheduler().scheduleDelayedTask(Main.getInstance(), () -> {
                 if (this.currentPlayerType != 0) {
                     return;
                 }
-                if (this.ai == null || this.aiLevel != this.ai.getLevel()) {
-                    if (this.ai != null) {
-                        this.ai.close();
-                    }
-                    switch (this.aiLevel) {
-                        case 1:
-                            this.ai = new MediumAI(this);
-                            break;
-                        case 2:
-                            this.ai = new HardAI(this);
-                            break;
-                        case 0:
-                        default:
-                            this.ai = new EasyAI(this);
-                            break;
-                    }
-                }
+
+                this.checkAI();
+
                 int[] bestMove = this.ai.findBestMove();
                 if (bestMove != null) {
                     GomokuWhitePieceEntity entity = new GomokuWhitePieceEntity(this.getChunk(), Entity.getDefaultNBT(this.points[bestMove[0]][bestMove[1]]));
@@ -234,8 +286,8 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         entity.teleport(clone, null);
         entity.setPlace(true);
         this.pieces[x][z] = entity;
-        this.switchPlayer();
         this.checkWin(x, z);
+        this.switchPlayer();
     }
 
     public void checkWin(int x, int z) {
@@ -248,6 +300,8 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
                 this.pieces[pos[0]][pos[1]].setScale(0.35f);
             }
 
+            this.victorySettlement(this.currentPlayerType, true);
+
             this.currentPlayerType = -1;
             this.waitTime = 8;
         } else {
@@ -256,8 +310,36 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
                 if (Utils.isBoardFull(this.pieces)) {
                     this.currentPlayerType = -1;
                     this.waitTime = 8;
-                    //平局
+                    this.showMessage("平局！", 160);
                 }
+            }
+        }
+    }
+
+    public void victorySettlement(int player, boolean normal) {
+        if (player == 0) {
+            this.showMessage("白棋胜利！", 160);
+            if (this.whitePlayer != null) {
+                this.whitePlayer.sendTitle("你赢了！", normal ? "" : "对手放弃了");
+            }
+            if (this.blackPlayer != null) {
+                this.blackPlayer.sendTitle("你输了！");
+            }
+        } else if (player == 1) {
+            this.showMessage("黑棋胜利！", 160);
+            if (this.whitePlayer != null) {
+                this.whitePlayer.sendTitle("你输了！");
+            }
+            if (this.blackPlayer != null) {
+                this.blackPlayer.sendTitle("你赢了！", normal ? "" : "对手放弃了");
+            }
+        } else {
+            this.showMessage("平局！", 160);
+            if (this.whitePlayer != null) {
+                this.whitePlayer.sendTitle("平局！", "双方未能分出胜负");
+            }
+            if (this.blackPlayer != null) {
+                this.blackPlayer.sendTitle("平局！", "双方未能分出胜负");
             }
         }
     }
@@ -287,6 +369,24 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
             this.lastPoint = null;
         }
         this.currentPlayerType = 1;
+
+        this.blackPlayer = null;
+        this.blackBasket.setNameTag("");
+        this.blackBasket.setNameTagVisible(false);
+        this.blackBasket.setNameTagAlwaysVisible(false);
+
+        this.whitePlayer = null;
+        this.whiteBasket.setNameTag("");
+        this.whiteBasket.setNameTagVisible(false);
+        this.whiteBasket.setNameTagAlwaysVisible(false);
+    }
+
+    public void showMessage(String message, int showMessageTick) {
+        this.showMessageTick = showMessageTick;
+
+        this.setNameTag(message);
+        this.setNameTagVisible(true);
+        this.setNameTagAlwaysVisible(true);
     }
 
     @Override
@@ -296,14 +396,36 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         }
 
         if (currentTick % 20 == 0) {
+            if (this.blackPlayer != null) {
+                if (!this.blackPlayer.isOnline() || this.blackPlayer.getLevel() != this.getLevel() || this.blackPlayer.distance(this) > 20) {
+                    this.victorySettlement(0, false);
+                    this.clear();
+                }
+            }
+            if (this.whitePlayer != null) {
+                if (!this.whitePlayer.isOnline() || this.whitePlayer.getLevel() != this.getLevel() || this.whitePlayer.distance(this) > 20) {
+                    this.victorySettlement(1, false);
+                    this.clear();
+                }
+            }
+
             if (this.waitTime > 0) {
                 this.waitTime--;
                 if (this.waitTime <= 0) {
                     this.clear();
                 }
-            } else if (this.getServer().getTick() - this.lastOperateTick > 12000) { //无操作10分钟后重置
+            }/* else if (this.getServer().getTick() - this.lastOperateTick > 12000) { //无操作10分钟后重置
                 this.lastOperateTick = this.getServer().getTick() + 120000; //无玩家玩时减少重置频率
                 this.clear();
+            }*/
+        }
+
+        if (this.showMessageTick > 0) {
+            this.showMessageTick--;
+            if (this.showMessageTick <= 0) {
+                this.setNameTag("");
+                this.setNameTagVisible(false);
+                this.setNameTagAlwaysVisible(false);
             }
         }
 
@@ -317,4 +439,5 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         }
         return false;
     }
+
 }

@@ -39,6 +39,8 @@ public abstract class BaseAI {
 
     public abstract int getLevel();
 
+    public abstract String getName();
+
     public abstract int[] findBestMove();
 
     public void close() {

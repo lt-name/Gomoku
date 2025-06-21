@@ -29,6 +29,11 @@ public class HardAI extends MediumAI {
     }
 
     @Override
+    public String getName() {
+        return "困难";
+    }
+
+    @Override
     public int[] findBestMove() {
         this.updateBoard();
 

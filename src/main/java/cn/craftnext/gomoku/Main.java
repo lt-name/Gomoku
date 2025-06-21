@@ -76,6 +76,21 @@ public class Main extends PluginBase implements Listener {
                     piece.placePiece();
                 } else if (piece.getChose() == null) {
                     if (chessboardEntity.getCurrentPlayerType() == piece.getType()) {
+                        if (piece.getType() == 0) {
+                            if (chessboardEntity.getWhitePlayer() == null) {
+                                chessboardEntity.setWhitePlayer(player);
+                            } else if (chessboardEntity.getWhitePlayer() != player) {
+                                player.sendTitle("", "其他玩家正在操作白棋，请等待下一盘吧！", 10, 30, 5);
+                                return;
+                            }
+                        } else if (piece.getType() == 1) {
+                            if (chessboardEntity.getBlackPlayer() == null) {
+                                chessboardEntity.setBlackPlayer(player);
+                            } else if (chessboardEntity.getBlackPlayer() != player) {
+                                player.sendTitle("", "其他玩家正在操作黑棋，请等待下一盘吧！", 10, 30, 5);
+                                return;
+                            }
+                        }
                         piece.setChose(player);
                     } else {
                         player.sendTitle("", "还未轮到" + (piece.getType() == 0 ? "白棋" : "黑棋") + "回合", 10, 30, 5);

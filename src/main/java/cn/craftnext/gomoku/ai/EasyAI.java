@@ -24,6 +24,11 @@ public class EasyAI extends BaseAI {
         return 0;
     }
 
+    @Override
+    public String getName() {
+        return "简单";
+    }
+
     public int[] findBestMove() {
         this.updateBoard();
 
