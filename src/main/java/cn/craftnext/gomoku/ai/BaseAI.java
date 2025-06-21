@@ -11,6 +11,8 @@ import cn.nukkit.entity.Entity;
  */
 public abstract class BaseAI {
 
+    private String name;
+
     protected final GomokuChessboardEntity chessboardEntity;
 
     protected final int boardSize = 15;
@@ -33,13 +35,16 @@ public abstract class BaseAI {
         this.humanPlayer = this.temporaryBlackPiece.getType();
     }
 
+    public final String getName() {
+        if (this.name == null) {
+            this.name = AIManager.getAIName(this.getClass());
+        }
+        return this.name;
+    }
+
     protected void updateBoard() {
         this.board = this.chessboardEntity.getPieces();
     }
-
-    public abstract int getLevel();
-
-    public abstract String getName();
 
     public abstract int[] findBestMove();
 

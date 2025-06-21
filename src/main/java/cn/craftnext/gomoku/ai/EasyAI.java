@@ -19,16 +19,6 @@ public class EasyAI extends BaseAI {
         super(chessboardEntity);
     }
 
-    @Override
-    public int getLevel() {
-        return 0;
-    }
-
-    @Override
-    public String getName() {
-        return "简单";
-    }
-
     public int[] findBestMove() {
         this.updateBoard();
 

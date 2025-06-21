@@ -1,10 +1,7 @@
 package cn.craftnext.gomoku.entity;
 
 import cn.craftnext.gomoku.Main;
-import cn.craftnext.gomoku.ai.BaseAI;
-import cn.craftnext.gomoku.ai.EasyAI;
-import cn.craftnext.gomoku.ai.HardAI;
-import cn.craftnext.gomoku.ai.MediumAI;
+import cn.craftnext.gomoku.ai.*;
 import cn.craftnext.gomoku.utils.Utils;
 import cn.nukkit.Player;
 import cn.nukkit.Server;
@@ -63,12 +60,16 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
     private int waitTime = 0;
 
     private int lastOperateTick = 0;
+    @Getter
+    private int lastX;
+    @Getter
+    private int lastZ;
 
     @Getter
     private int gameMode = -1;
     @Setter
     @Getter
-    private int aiLevel = 1;
+    private String aiType;
 
     @Getter
     private Player blackPlayer = null;
@@ -85,7 +86,7 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         this.setScale(0.2f);
 
         this.gameMode = nbt.getInt("gameMode");
-        this.aiLevel = nbt.getInt("aiLevel");
+        this.aiType = nbt.getString("aiType");
 
         this.setNameTag("");
         this.setNameTagAlwaysVisible(false);
@@ -146,18 +147,18 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
 
     @Override
     public float getWidth() {
-        return 10;
+        return 15;
     }
 
     @Override
     public float getLength() {
-        return 10;
+        return 15;
     }
 
     @Override
     public void saveNBT() {
         this.namedTag.putInt("gameMode", this.gameMode);
-        this.namedTag.putInt("aiLevel", this.aiLevel);
+        this.namedTag.putString("aiType", this.aiType);
 
         super.saveNBT();
     }
@@ -208,21 +209,18 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
      * 检查并初始化AI类
      */
     public void checkAI() {
-        if (this.ai == null || this.aiLevel != this.ai.getLevel()) {
+        if (this.ai == null || !this.aiType.equals(this.ai.getName())) {
             if (this.ai != null) {
                 this.ai.close();
             }
-            switch (this.aiLevel) {
-                case 1:
-                    this.ai = new MediumAI(this);
-                    break;
-                case 2:
-                    this.ai = new HardAI(this);
-                    break;
-                case 0:
-                default:
-                    this.ai = new EasyAI(this);
-                    break;
+
+            try {
+                Class<? extends BaseAI> aiClass = AIManager.getAIClass(this.aiType);
+                this.ai = aiClass.getConstructor(GomokuChessboardEntity.class).newInstance(this);
+            } catch (Exception e) {
+                this.ai = new EasyAI(this);
+                this.aiType = "简单";
+                return;
             }
         }
     }
@@ -280,6 +278,8 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
             this.lastPoint = new GomokuPlacePointEntity(this.getChunk(), Entity.getDefaultNBT(this.points[x][z]));
             this.lastPoint.spawnToAll();
         }
+        this.lastX = x;
+        this.lastZ = z;
         Vector3 clone = this.points[x][z].clone();
         clone.setY(this.getY() + 0.02);
         this.lastPoint.teleport(clone, null);

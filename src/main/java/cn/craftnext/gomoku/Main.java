@@ -1,5 +1,6 @@
 package cn.craftnext.gomoku;
 
+import cn.craftnext.gomoku.ai.*;
 import cn.craftnext.gomoku.command.admin.AdminCommand;
 import cn.craftnext.gomoku.entity.*;
 import cn.craftnext.gomoku.utils.FormHelper;
@@ -33,6 +34,8 @@ public class Main extends PluginBase implements Listener {
         instance = this;
 
         this.registerEntities();
+
+        this.registerAI();
     }
 
     private void registerEntities() {
@@ -42,6 +45,12 @@ public class Main extends PluginBase implements Listener {
         entityManager.registerDefinition(GomokuWhitePieceEntity.ENTITY_DEFINITION);
         entityManager.registerDefinition(GomokuStoneBasketEntity.ENTITY_DEFINITION);
         entityManager.registerDefinition(GomokuChessboardEntity.ENTITY_DEFINITION);
+    }
+
+    private void registerAI() {
+        AIManager.registerAI("简单", EasyAI.class);
+        AIManager.registerAI("中等", MediumAI.class);
+        AIManager.registerAI("困难(实验性)", HardAI.class);
     }
 
     @Override

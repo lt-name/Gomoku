@@ -24,16 +24,6 @@ public class MediumAI extends BaseAI { //
     }
 
     @Override
-    public int getLevel() {
-        return 1;
-    }
-
-    @Override
-    public String getName() {
-        return "中等";
-    }
-
-    @Override
     protected void updateBoard() {
         super.updateBoard();
 
