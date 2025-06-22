@@ -89,7 +89,7 @@ public abstract class GomokuBasePieceEntity extends Entity implements CustomEnti
             return false;
         }
 
-        if (this.getChose() != null) {
+        if (this.getChose() != null && currentTick % 2 == 0) {
             Player player = this.getChose();
             if (!player.isOnline() || !player.isAlive() || player.getLevel() != this.getLevel() || player.distance(this) > 5) {
                 this.close();
@@ -110,7 +110,7 @@ public abstract class GomokuBasePieceEntity extends Entity implements CustomEnti
 
             double t = (y0 - py) / dy;
 
-            if (dy != 0) {
+            if (dy != 0) { // 视线水平时，可能没有交点，忽略移动
                 double intersectX = px + t * dx;
                 double intersectZ = pz + t * dz;
 
@@ -144,18 +144,17 @@ public abstract class GomokuBasePieceEntity extends Entity implements CustomEnti
                         this.z = intersectZ;
                     }
                 }
-            } else {
-                // 视线水平，可能没有交点
-                // TODO
             }
 
-            this.teleport(this, null);
-            //this.updateMovement();
-            if (this.pointEntity == null) {
-                this.pointEntity = new GomokuPlacePointEntity(this.chunk, Entity.getDefaultNBT(this.add(0, -Y_OFFSET, 0)));
-                this.pointEntity.spawnToAll();
+            if (Math.abs(this.lastX - this.x) > 0.01 || Math.abs(this.lastZ - this.z) > 0.01) {
+                this.teleport(this, null);
+                //this.updateMovement();
+                if (this.pointEntity == null) {
+                    this.pointEntity = new GomokuPlacePointEntity(this.chunk, Entity.getDefaultNBT(this.add(0, -Y_OFFSET, 0)));
+                    this.pointEntity.spawnToAll();
+                }
+                this.pointEntity.teleport(this.add(0, -Y_OFFSET, 0), null);
             }
-            this.pointEntity.teleport(this.add(0, -Y_OFFSET, 0), null);
         }
         return true;
     }

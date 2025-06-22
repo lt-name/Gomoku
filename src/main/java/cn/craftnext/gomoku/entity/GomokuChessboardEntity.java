@@ -48,7 +48,9 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
 
     @Getter
     private List<GomokuBasePieceEntity> pieceEntities = new ArrayList<>();
+    @Getter
     private final GomokuStoneBasketEntity whiteBasket;
+    @Getter
     private final GomokuStoneBasketEntity blackBasket;
 
     @Getter

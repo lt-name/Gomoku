@@ -92,12 +92,22 @@ public class Main extends PluginBase implements Listener {
                                 player.sendTitle("", "其他玩家正在操作白棋，请等待下一盘吧！", 10, 30, 5);
                                 return;
                             }
+                            for (GomokuBasePieceEntity e : chessboardEntity.getWhiteBasket().getPieces()) {
+                                if (e.getChose() == player) {
+                                    return;
+                                }
+                            }
                         } else if (piece.getType() == 1) {
                             if (chessboardEntity.getBlackPlayer() == null) {
                                 chessboardEntity.setBlackPlayer(player);
                             } else if (chessboardEntity.getBlackPlayer() != player) {
                                 player.sendTitle("", "其他玩家正在操作黑棋，请等待下一盘吧！", 10, 30, 5);
                                 return;
+                            }
+                            for (GomokuBasePieceEntity e : chessboardEntity.getBlackBasket().getPieces()) {
+                                if (e.getChose() == player) {
+                                    return;
+                                }
                             }
                         }
                         piece.setChose(player);

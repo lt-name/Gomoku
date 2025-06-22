@@ -28,7 +28,7 @@ public class GomokuStoneBasketEntity extends Entity implements CustomEntity {
             .build();
 
     private static final float PIECE_SPAWN_RADIUS = 0.13f;
-    private static final int MAX_PIECE_COUNT = 10;
+    private static final int MAX_PIECE_COUNT = 8;
 
     @Setter
     @Getter
@@ -91,7 +91,7 @@ public class GomokuStoneBasketEntity extends Entity implements CustomEntity {
         GomokuChessboardEntity chessboardEntity = this.getParent();
         if (this.type == 0) {
             //白棋
-            for (int i = 0; i <= count; i++) {
+            for (int i = 0; i < count; i++) {
                 Vector3 now = center.add(random.nextDouble(-PIECE_SPAWN_RADIUS, PIECE_SPAWN_RADIUS), 0, random.nextDouble(-PIECE_SPAWN_RADIUS, PIECE_SPAWN_RADIUS));
                 GomokuWhitePieceEntity entity = new GomokuWhitePieceEntity(this.chunk, Entity.getDefaultNBT(now));
                 entity.setParent(chessboardEntity);
@@ -101,7 +101,7 @@ public class GomokuStoneBasketEntity extends Entity implements CustomEntity {
             }
         } else {
             //黑棋
-            for (int i = 0; i <= count; i++) {
+            for (int i = 0; i < count; i++) {
                 Vector3 now = center.add(random.nextDouble(-PIECE_SPAWN_RADIUS, PIECE_SPAWN_RADIUS), 0, random.nextDouble(-PIECE_SPAWN_RADIUS, PIECE_SPAWN_RADIUS));
                 GomokuBlackPieceEntity entity = new GomokuBlackPieceEntity(this.chunk, Entity.getDefaultNBT(now));
                 entity.setParent(chessboardEntity);
