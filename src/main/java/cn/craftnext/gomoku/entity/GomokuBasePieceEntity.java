@@ -18,6 +18,8 @@ import java.lang.ref.SoftReference;
  */
 public abstract class GomokuBasePieceEntity extends Entity implements CustomEntity {
 
+    public static final float Y_OFFSET = 0.15f;
+
     private SoftReference<GomokuChessboardEntity> parent;
     private SoftReference<Player> chose;
     private GomokuPlacePointEntity pointEntity;
@@ -104,7 +106,7 @@ public abstract class GomokuBasePieceEntity extends Entity implements CustomEnti
             double py = player.y + player.getEyeHeight();
             double pz = player.z;
 
-            double y0 = chessboardEntity.getY() + 0.15D;
+            double y0 = chessboardEntity.getY() + GomokuChessboardEntity.HEIGHT + Y_OFFSET;
 
             double t = (y0 - py) / dy;
 
@@ -150,10 +152,10 @@ public abstract class GomokuBasePieceEntity extends Entity implements CustomEnti
             this.teleport(this, null);
             //this.updateMovement();
             if (this.pointEntity == null) {
-                this.pointEntity = new GomokuPlacePointEntity(this.chunk, Entity.getDefaultNBT(this.add(0, 0.2f, 0)));
+                this.pointEntity = new GomokuPlacePointEntity(this.chunk, Entity.getDefaultNBT(this.add(0, -Y_OFFSET, 0)));
                 this.pointEntity.spawnToAll();
             }
-            this.pointEntity.teleport(this.add(0, -0.13, 0), null);
+            this.pointEntity.teleport(this.add(0, -Y_OFFSET, 0), null);
         }
         return true;
     }

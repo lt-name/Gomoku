@@ -40,8 +40,9 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
             {1, 1},  // 主对角线
             {1, -1}  // 副对角线
     };
+    public static final float HEIGHT = 0.15f;
 
-    private static final double POINTS_OFFSET = 0.198;
+    private static final double POINTS_OFFSET = 0.205f;
     @Getter
     private final Vector3[][] points = new Vector3[15][15];
 
@@ -83,7 +84,7 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
     public GomokuChessboardEntity(FullChunk chunk, CompoundTag nbt) {
         super(chunk, nbt);
 
-        this.setScale(0.2f);
+        this.setScale(1.1f);
 
         this.gameMode = nbt.getInt("gameMode");
         this.aiType = nbt.getString("aiType");
@@ -93,7 +94,7 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         this.setNameTagVisible(false);
 
         //以棋盘中心开始，生成15*15的棋子放置坐标
-        Position add = this.getPosition().add(0, 0.05, 0);
+        Position add = this.getPosition().add(0, HEIGHT, 0);
         Vector3 center = new Vector3(add.getX(), add.getY(), add.getZ()); //避免使用Position
         for (int i = -7; i < 8; i++) {
             for (int j = -7; j < 8; j++) {
@@ -118,13 +119,14 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
 
         this.setGameMode(this.gameMode);
 
+        //棋盘点位测试
         /*for (int i = 0; i < 15; i++) {
             for (int j = 0; j < 15; j++) {
-                if (POINTS[i][j] != null) {
-                    GomokuBlackPieceEntity entity = new GomokuBlackPieceEntity(this.getChunk(), Entity.getDefaultNBT(POINTS[i][j]));
+                if (points[i][j] != null) {
+                    GomokuBlackPieceEntity entity = new GomokuBlackPieceEntity(this.getChunk(), Entity.getDefaultNBT(points[i][j]));
                     entity.setParent(this);
                     entity.spawnToAll();
-                    this.pieces.add(entity);
+                    pieces[i][j] = entity;
                 }
             }
         }*/
@@ -142,18 +144,18 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
 
     @Override
     public float getHeight() {
-        return 0.1f;
+        return 0.15f;
     }
 
     @Override
     public float getWidth() {
-        return 15;
+        return 3;
     }
 
-    @Override
+    /*@Override
     public float getLength() {
-        return 15;
-    }
+        return 3;
+    }*/
 
     @Override
     public void saveNBT() {
@@ -281,7 +283,7 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         this.lastX = x;
         this.lastZ = z;
         Vector3 clone = this.points[x][z].clone();
-        clone.setY(this.getY() + 0.02);
+        clone.setY(this.getY() + HEIGHT);
         this.lastPoint.teleport(clone, null);
         entity.teleport(clone, null);
         entity.setPlace(true);

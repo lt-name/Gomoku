@@ -4,14 +4,14 @@
 		"description" : "§l§2五子棋游戏资源包",
 		"name" : "§l§6五子棋游戏资源包",
 		"uuid" : "47b43d68-2356-4ed6-8282-75e45a5757ec",
-		"version" : [ 0, 0, 1 ]
+		"version" : [ 0, 0, 2 ]
 	},
 	"modules" : [
 		{
 			"description" : "§l§6五子棋游戏资源包",
 			"type" : "resources",
 			"uuid" : "44ca875a-adda-46f9-9331-eaa806924d58",
-			"version" : [ 0, 0, 1 ]
+			"version" : [ 0, 0, 2 ]
 		}
 	]
 }
