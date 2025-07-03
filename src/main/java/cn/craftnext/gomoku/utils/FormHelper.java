@@ -2,12 +2,16 @@ package cn.craftnext.gomoku.utils;
 
 import cn.craftnext.gomoku.ai.AIManager;
 import cn.craftnext.gomoku.entity.GomokuChessboardEntity;
+import cn.lanink.gamecore.form.element.ResponseElementButton;
 import cn.lanink.gamecore.form.windows.AdvancedFormWindowCustom;
 import cn.lanink.gamecore.form.windows.AdvancedFormWindowSimple;
 import cn.nukkit.Player;
+import cn.nukkit.form.element.ElementButtonImageData;
 import cn.nukkit.form.element.ElementStepSlider;
 
 import java.util.List;
+
+import static cn.nukkit.form.element.ElementButtonImageData.IMAGE_DATA_TYPE_PATH;
 
 /**
  * @author LT_Name
@@ -21,17 +25,35 @@ public class FormHelper {
     public static void showChessboardAdmin(Player player, GomokuChessboardEntity chessboardEntity) {
         AdvancedFormWindowSimple simple = new AdvancedFormWindowSimple("五子棋设置");
 
-        simple.addButton("重置棋盘", c -> {
+        ResponseElementButton resetButton = new ResponseElementButton(
+                "重置棋盘",
+                new ElementButtonImageData(IMAGE_DATA_TYPE_PATH, "textures/ui/reset_chessboard")
+        );
+        resetButton.onClicked(c -> {
             chessboardEntity.clear();
             c.sendMessage("已重置棋盘");
         });
-        simple.addButton("玩家对战", c -> {
+
+        ResponseElementButton pvpButton = new ResponseElementButton(
+                "玩家对战",
+                new ElementButtonImageData(IMAGE_DATA_TYPE_PATH, "textures/ui/pvp_mode")
+        );
+        pvpButton.onClicked(c -> {
             chessboardEntity.setGameMode(0);
             c.sendMessage("已切换为玩家对战模式");
         });
-        simple.addButton("人机对战", c -> {
+
+        ResponseElementButton pveButton = new ResponseElementButton(
+                "人机对战",
+                new ElementButtonImageData(IMAGE_DATA_TYPE_PATH, "textures/ui/pve_mode")
+        );
+        pveButton.onClicked(c -> {
             showChessboardAIConfig(c, chessboardEntity);
         });
+
+        simple.addButton(resetButton);
+        simple.addButton(pvpButton);
+        simple.addButton(pveButton);
 
         simple.showToPlayer(player);
     }

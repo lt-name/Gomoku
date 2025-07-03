@@ -59,7 +59,10 @@ public class Main extends PluginBase implements Listener {
 
         this.getServer().getPluginManager().registerEvents(this, this);
 
-        this.getLogger().info("五子棋插件已加载");
+        this.getLogger().info(" 五子棋插件已加载");
+        this.getServer().getScheduler().scheduleDelayedTask(this, () -> {
+            this.getLogger().info(" Gomoku 是一款开源的五子棋小游戏插件，我们支持学习、研究等目的的自由获取与修改，但我们抵制利用此插件进行任何商业盈利的行为！");
+        }, 20 * 5, true);
     }
 
     @Override
