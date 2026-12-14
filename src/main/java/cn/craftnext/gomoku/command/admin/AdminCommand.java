@@ -4,6 +4,7 @@ import cn.craftnext.gomoku.command.BaseCommand;
 import cn.craftnext.gomoku.command.admin.sub.ClearChessboardSubCommand;
 import cn.craftnext.gomoku.command.admin.sub.ConfigChessboardSubCommand;
 import cn.craftnext.gomoku.command.admin.sub.PlaceChessboardSubCommand;
+import cn.craftnext.gomoku.utils.I18n;
 import cn.nukkit.Player;
 import cn.nukkit.command.CommandSender;
 
@@ -24,7 +25,7 @@ public class AdminCommand extends BaseCommand {
 
     @Override
     public void sendHelp(CommandSender sender) {
-        sender.sendMessage("/" + this.getName() + " PlaceChessboard 在当前位置放置棋盘");
+        sender.sendMessage("/" + this.getName() + " PlaceChessboard " + I18n.tr(sender, "gomoku.command.admin.help_place_chessboard"));
 
     }
 

@@ -2,6 +2,7 @@ package cn.craftnext.gomoku.entity;
 
 import cn.craftnext.gomoku.Main;
 import cn.craftnext.gomoku.ai.*;
+import cn.craftnext.gomoku.utils.I18n;
 import cn.craftnext.gomoku.utils.Utils;
 import cn.nukkit.Player;
 import cn.nukkit.Server;
@@ -9,6 +10,7 @@ import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.custom.CustomEntity;
 import cn.nukkit.entity.custom.EntityDefinition;
 import cn.nukkit.event.entity.EntityDamageEvent;
+import cn.nukkit.lang.LangCode;
 import cn.nukkit.level.Position;
 import cn.nukkit.level.format.FullChunk;
 import cn.nukkit.math.Vector3;
@@ -89,7 +91,7 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         this.setScale(1.1f);
 
         this.gameMode = nbt.getInt("gameMode");
-        this.aiType = nbt.getString("aiType");
+        this.aiType = AIManager.normalizeAIId(nbt.getString("aiType"));
 
         this.setNameTag("");
         this.setNameTagAlwaysVisible(false);
@@ -186,13 +188,14 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
     public void setBlackPlayer(Player blackPlayer) {
         this.blackPlayer = blackPlayer;
 
-        this.blackBasket.setNameTag("当前棋手：" + this.blackPlayer.getName());
+        this.blackBasket.setNameTag(I18n.tr(blackPlayer, "gomoku.board.current_player", blackPlayer.getName()));
         this.blackBasket.setNameTagAlwaysVisible(true);
         this.blackBasket.setNameTagVisible(true);
 
         if (this.gameMode == 1) {
             this.checkAI();
-            this.whiteBasket.setNameTag("当前棋手：" + this.ai.getName() + "AI");
+            this.whiteBasket.setNameTag(I18n.tr(blackPlayer, "gomoku.board.current_player_ai",
+                    I18n.tr(blackPlayer, "gomoku.ai." + this.aiType)));
             this.whiteBasket.setNameTagAlwaysVisible(true);
             this.whiteBasket.setNameTagVisible(true);
         }
@@ -204,7 +207,7 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         }
         this.whitePlayer = whitePlayer;
 
-        this.whiteBasket.setNameTag("当前棋手：" + this.whitePlayer.getName());
+        this.whiteBasket.setNameTag(I18n.tr(whitePlayer, "gomoku.board.current_player", whitePlayer.getName()));
         this.whiteBasket.setNameTagAlwaysVisible(true);
         this.whiteBasket.setNameTagVisible(true);
     }
@@ -223,7 +226,7 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
                 this.ai = aiClass.getConstructor(GomokuChessboardEntity.class).newInstance(this);
             } catch (Exception e) {
                 this.ai = new EasyAI(this);
-                this.aiType = "简单";
+                this.aiType = "easy";
                 return;
             }
         }
@@ -314,7 +317,7 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
                 if (Utils.isBoardFull(this.pieces)) {
                     this.currentPlayerType = -1;
                     this.waitTime = 8;
-                    this.showMessage("平局！", 160);
+                    this.showMessage(I18n.tr(this.getMessageLang(), "gomoku.game.draw"), 160);
                 }
             }
         }
@@ -322,30 +325,41 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
 
     public void victorySettlement(int player, boolean normal) {
         if (player == 0) {
-            this.showMessage("白棋胜利！", 160);
+            this.showMessage(I18n.tr(this.getMessageLang(), "gomoku.game.white_win"), 160);
             if (this.whitePlayer != null) {
-                this.whitePlayer.sendTitle("你赢了！", normal ? "" : "对手放弃了");
+                this.whitePlayer.sendTitle(I18n.tr(this.whitePlayer, "gomoku.game.you_win"),
+                        normal ? "" : I18n.tr(this.whitePlayer, "gomoku.game.opponent_gave_up"));
             }
             if (this.blackPlayer != null) {
-                this.blackPlayer.sendTitle("你输了！");
+                this.blackPlayer.sendTitle(I18n.tr(this.blackPlayer, "gomoku.game.you_lose"));
             }
         } else if (player == 1) {
-            this.showMessage("黑棋胜利！", 160);
+            this.showMessage(I18n.tr(this.getMessageLang(), "gomoku.game.black_win"), 160);
             if (this.whitePlayer != null) {
-                this.whitePlayer.sendTitle("你输了！");
+                this.whitePlayer.sendTitle(I18n.tr(this.whitePlayer, "gomoku.game.you_lose"));
             }
             if (this.blackPlayer != null) {
-                this.blackPlayer.sendTitle("你赢了！", normal ? "" : "对手放弃了");
+                this.blackPlayer.sendTitle(I18n.tr(this.blackPlayer, "gomoku.game.you_win"),
+                        normal ? "" : I18n.tr(this.blackPlayer, "gomoku.game.opponent_gave_up"));
             }
         } else {
-            this.showMessage("平局！", 160);
+            this.showMessage(I18n.tr(this.getMessageLang(), "gomoku.game.draw"), 160);
             if (this.whitePlayer != null) {
-                this.whitePlayer.sendTitle("平局！", "双方未能分出胜负");
+                this.whitePlayer.sendTitle(I18n.tr(this.whitePlayer, "gomoku.game.draw"),
+                        I18n.tr(this.whitePlayer, "gomoku.game.draw_detail"));
             }
             if (this.blackPlayer != null) {
-                this.blackPlayer.sendTitle("平局！", "双方未能分出胜负");
+                this.blackPlayer.sendTitle(I18n.tr(this.blackPlayer, "gomoku.game.draw"),
+                        I18n.tr(this.blackPlayer, "gomoku.game.draw_detail"));
             }
         }
+    }
+
+    /**
+     * 棋盘名称对所有玩家可见，只能使用一个语言，优先使用黑棋玩家的客户端语言
+     */
+    private LangCode getMessageLang() {
+        return I18n.getLangCode(this.blackPlayer != null ? this.blackPlayer : this.whitePlayer);
     }
 
     /**

@@ -1,0 +1,39 @@
+# Gomoku English (United States)
+
+# Commands
+gomoku.command.admin.description=Gomoku admin command
+gomoku.command.admin.help_place_chessboard=place a chessboard at your current position
+gomoku.command.no_permission=You do not have permission to execute this command
+gomoku.command.only_in_game=This command can only be executed in game
+gomoku.command.chessboard_not_found=No chessboard found nearby
+
+# Forms
+gomoku.form.settings.title=Gomoku Settings
+gomoku.form.settings.reset=Reset Board
+gomoku.form.settings.reset_done=Board reset
+gomoku.form.settings.pvp=Player vs Player
+gomoku.form.settings.pvp_done=Switched to Player vs Player mode
+gomoku.form.settings.pve=Player vs AI
+gomoku.form.ai.title=Gomoku AI Settings
+gomoku.form.ai.difficulty=AI Difficulty
+gomoku.form.ai.saved=Configuration saved
+
+# Game
+gomoku.color.white=White
+gomoku.color.black=Black
+gomoku.message.other_player_controlling=Another player is controlling {%0}, please wait for the next game!
+gomoku.message.not_your_turn=It is not {%0}'s turn yet
+gomoku.board.current_player=Current player: {%0}
+gomoku.board.current_player_ai=Current player: {%0} AI
+gomoku.game.white_win=White wins!
+gomoku.game.black_win=Black wins!
+gomoku.game.draw=Draw!
+gomoku.game.draw_detail=Neither side could win
+gomoku.game.you_win=You win!
+gomoku.game.you_lose=You lose!
+gomoku.game.opponent_gave_up=Your opponent gave up
+
+# AI difficulty
+gomoku.ai.easy=Easy
+gomoku.ai.medium=Medium
+gomoku.ai.hard=Hard (Experimental)

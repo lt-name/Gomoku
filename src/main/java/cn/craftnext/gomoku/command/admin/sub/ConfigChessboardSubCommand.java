@@ -3,6 +3,7 @@ package cn.craftnext.gomoku.command.admin.sub;
 import cn.craftnext.gomoku.command.BaseSubCommand;
 import cn.craftnext.gomoku.entity.GomokuChessboardEntity;
 import cn.craftnext.gomoku.utils.FormHelper;
+import cn.craftnext.gomoku.utils.I18n;
 import cn.nukkit.Player;
 import cn.nukkit.command.CommandSender;
 import cn.nukkit.command.data.CommandParameter;
@@ -38,7 +39,7 @@ public class ConfigChessboardSubCommand extends BaseSubCommand {
                 }
             }
         }
-        sender.sendMessage("附近未找到棋盘实体");
+        sender.sendMessage(I18n.tr(sender, "gomoku.command.chessboard_not_found"));
         return true;
     }
 

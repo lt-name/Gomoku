@@ -1,5 +1,6 @@
 package cn.craftnext.gomoku.command;
 
+import cn.craftnext.gomoku.utils.I18n;
 import cn.nukkit.Player;
 import cn.nukkit.command.Command;
 import cn.nukkit.command.CommandSender;
@@ -43,9 +44,9 @@ public abstract class BaseCommand extends Command {
                     if (command.canUser(sender)) {
                         return command.execute(sender, s, args);
                     } else if (sender.isPlayer()) {
-                        sender.sendMessage("您没有权限执行此命令");
+                        sender.sendMessage(I18n.tr(sender, "gomoku.command.no_permission"));
                     } else {
-                        sender.sendMessage("您只能在游戏内执行此命令");
+                        sender.sendMessage(I18n.tr(sender, "gomoku.command.only_in_game"));
                     }
                 } else {
                     this.sendHelp(sender);
@@ -59,7 +60,7 @@ public abstract class BaseCommand extends Command {
             }
             return true;
         }
-        sender.sendMessage("您没有权限执行此命令");
+        sender.sendMessage(I18n.tr(sender, "gomoku.command.no_permission"));
         return true;
     }
 

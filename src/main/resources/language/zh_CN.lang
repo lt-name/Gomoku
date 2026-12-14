@@ -1,0 +1,40 @@
+# Gomoku 简体中文
+# Simplified Chinese
+
+# 命令
+gomoku.command.admin.description=五子棋管理命令
+gomoku.command.admin.help_place_chessboard=在当前位置放置棋盘
+gomoku.command.no_permission=您没有权限执行此命令
+gomoku.command.only_in_game=您只能在游戏内执行此命令
+gomoku.command.chessboard_not_found=附近未找到棋盘实体
+
+# 表单
+gomoku.form.settings.title=五子棋设置
+gomoku.form.settings.reset=重置棋盘
+gomoku.form.settings.reset_done=已重置棋盘
+gomoku.form.settings.pvp=玩家对战
+gomoku.form.settings.pvp_done=已切换为玩家对战模式
+gomoku.form.settings.pve=人机对战
+gomoku.form.ai.title=五子棋人机设置
+gomoku.form.ai.difficulty=人机模式AI难度
+gomoku.form.ai.saved=已保存配置
+
+# 对局
+gomoku.color.white=白棋
+gomoku.color.black=黑棋
+gomoku.message.other_player_controlling=其他玩家正在操作{%0}，请等待下一盘吧！
+gomoku.message.not_your_turn=还未轮到{%0}回合
+gomoku.board.current_player=当前棋手：{%0}
+gomoku.board.current_player_ai=当前棋手：{%0}AI
+gomoku.game.white_win=白棋胜利！
+gomoku.game.black_win=黑棋胜利！
+gomoku.game.draw=平局！
+gomoku.game.draw_detail=双方未能分出胜负
+gomoku.game.you_win=你赢了！
+gomoku.game.you_lose=你输了！
+gomoku.game.opponent_gave_up=对手放弃了
+
+# AI 难度
+gomoku.ai.easy=简单
+gomoku.ai.medium=中等
+gomoku.ai.hard=困难(实验性)

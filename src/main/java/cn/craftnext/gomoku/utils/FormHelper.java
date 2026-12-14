@@ -9,6 +9,7 @@ import cn.nukkit.Player;
 import cn.nukkit.form.element.ElementButtonImageData;
 import cn.nukkit.form.element.ElementStepSlider;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static cn.nukkit.form.element.ElementButtonImageData.IMAGE_DATA_TYPE_PATH;
@@ -23,28 +24,28 @@ public class FormHelper {
     }
 
     public static void showChessboardAdmin(Player player, GomokuChessboardEntity chessboardEntity) {
-        AdvancedFormWindowSimple simple = new AdvancedFormWindowSimple("五子棋设置");
+        AdvancedFormWindowSimple simple = new AdvancedFormWindowSimple(I18n.tr(player, "gomoku.form.settings.title"));
 
         ResponseElementButton resetButton = new ResponseElementButton(
-                "重置棋盘",
+                I18n.tr(player, "gomoku.form.settings.reset"),
                 new ElementButtonImageData(IMAGE_DATA_TYPE_PATH, "textures/ui/reset_chessboard")
         );
         resetButton.onClicked(c -> {
             chessboardEntity.clear();
-            c.sendMessage("已重置棋盘");
+            c.sendMessage(I18n.tr(c, "gomoku.form.settings.reset_done"));
         });
 
         ResponseElementButton pvpButton = new ResponseElementButton(
-                "玩家对战",
+                I18n.tr(player, "gomoku.form.settings.pvp"),
                 new ElementButtonImageData(IMAGE_DATA_TYPE_PATH, "textures/ui/pvp_mode")
         );
         pvpButton.onClicked(c -> {
             chessboardEntity.setGameMode(0);
-            c.sendMessage("已切换为玩家对战模式");
+            c.sendMessage(I18n.tr(c, "gomoku.form.settings.pvp_done"));
         });
 
         ResponseElementButton pveButton = new ResponseElementButton(
-                "人机对战",
+                I18n.tr(player, "gomoku.form.settings.pve"),
                 new ElementButtonImageData(IMAGE_DATA_TYPE_PATH, "textures/ui/pve_mode")
         );
         pveButton.onClicked(c -> {
@@ -59,24 +60,21 @@ public class FormHelper {
     }
 
     public static void showChessboardAIConfig(Player player, GomokuChessboardEntity chessboardEntity) {
-        AdvancedFormWindowCustom custom = new AdvancedFormWindowCustom("五子棋人机设置");
+        AdvancedFormWindowCustom custom = new AdvancedFormWindowCustom(I18n.tr(player, "gomoku.form.ai.title"));
 
         List<String> aiList = AIManager.getAIList();
-        String c = chessboardEntity.getAiType();
-        int i = 0;
-        if (c != null) {
-            i = aiList.indexOf(c);
-            if (i == -1) {
-                i = 0;
-            }
+        List<String> aiNames = new ArrayList<>(aiList.size());
+        for (String ai : aiList) {
+            aiNames.add(I18n.tr(player, "gomoku.ai." + ai));
         }
-        custom.addElement(new ElementStepSlider("人机模式AI难度", aiList, i)); // 0
+        int i = Math.max(aiList.indexOf(chessboardEntity.getAiType()), 0);
+        custom.addElement(new ElementStepSlider(I18n.tr(player, "gomoku.form.ai.difficulty"), aiNames, i)); // 0
 
         custom.onResponded((response, cp) -> {
             chessboardEntity.setGameMode(1);
-            String ai = response.getStepSliderResponse(0).getElementContent();
-            chessboardEntity.setAiType(ai);
-            cp.sendMessage("已保存配置");
+            // 选项展示的是翻译文本，通过索引取回稳定的AI ID
+            chessboardEntity.setAiType(aiList.get(response.getStepSliderResponse(0).getElementID()));
+            cp.sendMessage(I18n.tr(cp, "gomoku.form.ai.saved"));
         });
 
         custom.showToPlayer(player);

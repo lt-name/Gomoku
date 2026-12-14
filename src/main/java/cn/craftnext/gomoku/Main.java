@@ -4,6 +4,7 @@ import cn.craftnext.gomoku.ai.*;
 import cn.craftnext.gomoku.command.admin.AdminCommand;
 import cn.craftnext.gomoku.entity.*;
 import cn.craftnext.gomoku.utils.FormHelper;
+import cn.craftnext.gomoku.utils.I18n;
 import cn.nukkit.Player;
 import cn.nukkit.entity.Entity;
 import cn.nukkit.entity.custom.EntityManager;
@@ -33,6 +34,8 @@ public class Main extends PluginBase implements Listener {
     public void onLoad() {
         instance = this;
 
+        I18n.init(this);
+
         this.registerEntities();
 
         this.registerAI();
@@ -48,14 +51,16 @@ public class Main extends PluginBase implements Listener {
     }
 
     private void registerAI() {
-        AIManager.registerAI("简单", EasyAI.class);
-        AIManager.registerAI("中等", MediumAI.class);
-        AIManager.registerAI("困难(实验性)", HardAI.class);
+        // ID 会保存到棋盘数据中，显示文本由语言文件 gomoku.ai.<id> 提供
+        AIManager.registerAI("easy", EasyAI.class);
+        AIManager.registerAI("medium", MediumAI.class);
+        AIManager.registerAI("hard", HardAI.class);
     }
 
     @Override
     public void onEnable() {
-        this.getServer().getCommandMap().register("gomokuadmin", new AdminCommand("GomokuAdmin", "五子棋管理命令"));
+        this.getServer().getCommandMap().register("gomokuadmin",
+                new AdminCommand("GomokuAdmin", I18n.tr(I18n.getDefaultLang(), "gomoku.command.admin.description")));
 
         this.getServer().getPluginManager().registerEvents(this, this);
 
@@ -92,7 +97,8 @@ public class Main extends PluginBase implements Listener {
                             if (chessboardEntity.getWhitePlayer() == null) {
                                 chessboardEntity.setWhitePlayer(player);
                             } else if (chessboardEntity.getWhitePlayer() != player) {
-                                player.sendTitle("", "其他玩家正在操作白棋，请等待下一盘吧！", 10, 30, 5);
+                                player.sendTitle("", I18n.tr(player, "gomoku.message.other_player_controlling",
+                                        I18n.tr(player, "gomoku.color.white")), 10, 30, 5);
                                 return;
                             }
                             for (GomokuBasePieceEntity e : chessboardEntity.getWhiteBasket().getPieces()) {
@@ -104,7 +110,8 @@ public class Main extends PluginBase implements Listener {
                             if (chessboardEntity.getBlackPlayer() == null) {
                                 chessboardEntity.setBlackPlayer(player);
                             } else if (chessboardEntity.getBlackPlayer() != player) {
-                                player.sendTitle("", "其他玩家正在操作黑棋，请等待下一盘吧！", 10, 30, 5);
+                                player.sendTitle("", I18n.tr(player, "gomoku.message.other_player_controlling",
+                                        I18n.tr(player, "gomoku.color.black")), 10, 30, 5);
                                 return;
                             }
                             for (GomokuBasePieceEntity e : chessboardEntity.getBlackBasket().getPieces()) {
@@ -115,7 +122,8 @@ public class Main extends PluginBase implements Listener {
                         }
                         piece.setChose(player);
                     } else {
-                        player.sendTitle("", "还未轮到" + (piece.getType() == 0 ? "白棋" : "黑棋") + "回合", 10, 30, 5);
+                        player.sendTitle("", I18n.tr(player, "gomoku.message.not_your_turn",
+                                I18n.tr(player, piece.getType() == 0 ? "gomoku.color.white" : "gomoku.color.black")), 10, 30, 5);
                     }
                 }
             }
