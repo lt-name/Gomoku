@@ -1,6 +1,6 @@
 name: Gomoku
 main: cn.craftnext.gomoku.Main
-version: "0.1.0"
+version: "0.1.1"
 api:
   - "Nukkit-MOT"
 author: "LT_Name"

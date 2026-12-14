@@ -4,219 +4,339 @@ import cn.craftnext.gomoku.entity.GomokuBasePieceEntity;
 import cn.craftnext.gomoku.entity.GomokuChessboardEntity;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.*;
+import java.util.SplittableRandom;
+
+import static cn.craftnext.gomoku.ai.GomokuPosition.*;
 
 /**
- * @author LT_Name
+ * 带必应手延伸的 Alpha-Beta 搜索。
  */
 public class HardAI extends MediumAI {
 
-    private static final int MAX_DEPTH = 3;
-    private static final double DEFENSE_WEIGHT = 1.5;
-
-    private final ExecutorService executorService = Executors.newFixedThreadPool(Math.max(4, Runtime.getRuntime().availableProcessors()/2));
-
+    private static final int SEARCH_DEPTH = 8;
+    private static final int NODE_LIMIT = 32_000;
+    private static final int TABLE_SIZE = 1 << 14;
+    private static final int ROOT_CANDIDATES = 14;
+    private static final int CANDIDATES = 8;
+    private static final int MAX_PLY = 18;
+    private static final int SHORT_FORCING_MOVES = 3;
+    private static final int MAX_FORCING_MOVES = 10;
+    private static final int FORCING_NODE_LIMIT = 1_500;
+    private static final int WIN = 100_000_000;
 
     public HardAI(GomokuChessboardEntity chessboardEntity) {
         super(chessboardEntity);
     }
 
     @Override
-    public int[] findBestMove() {
-        this.updateBoard();
-
-        // AI是否有必胜的位置
-        for (int i = 0; i < boardSize; i++) {
-            for (int j = 0; j < boardSize; j++) {
-                if (isEmpty(board, i, j)) {
-                    board[i][j] = this.temporaryWhitePiece;
-                    if (checkWin(board, i, j, this.temporaryWhitePiece.getType())) {
-                        board[i][j] = null;
-                        return new int[]{i, j};
-                    }
-                    board[i][j] = null;
-                }
-            }
-        }
-
-        // 玩家是否有必胜的位置
-        for (int i = 0; i < boardSize; i++) {
-            for (int j = 0; j < boardSize; j++) {
-                if (isEmpty(board, i, j)) {
-                    board[i][j] = this.temporaryBlackPiece;
-                    if (checkWin(board, i, j, this.temporaryBlackPiece.getType())) {
-                        board[i][j] = null;
-                        return new int[]{i, j};
-                    }
-                    board[i][j] = null;
-                }
-            }
-        }
-
-        // clone 一个新的棋盘，避免修改原始棋盘
-        GomokuBasePieceEntity[][] board = this.chessboardEntity.getPieces().clone();
-        int[] bestMove = null;
-        int bestScore = Integer.MIN_VALUE;
-        int alpha = Integer.MIN_VALUE;
-
-        Set<int[]> candidatePositions = getCandidatePositions(board, this.moveHistory);
-
-        List<CompletableFuture<MoveScore>> futures = candidatePositions.parallelStream()
-                .map(pos -> CompletableFuture.supplyAsync(() -> {
-                    GomokuBasePieceEntity[][] newBoard = cloneBoard(board);
-                    int row = pos[0], col = pos[1];
-                    newBoard[row][col] = this.temporaryWhitePiece;
-                    int score = minimax(newBoard, MAX_DEPTH - 1, false, Integer.MIN_VALUE, Integer.MAX_VALUE);
-                    return new MoveScore(pos, score);
-                }, executorService).exceptionally(e -> {
-                    e.printStackTrace();
-                    return null;
-                }))
-                .toList();
-
-
-        List<MoveScore> moveScores = futures.stream()
-                .map(CompletableFuture::join)
-                .toList();
-        ArrayList<MoveScore> topMoveScores = new ArrayList<>();
-        for (MoveScore moveScore : moveScores) {
-            if (moveScore.score >= bestScore) {
-                if (moveScore.score > bestScore) {
-                    topMoveScores.clear();
-                    bestScore = moveScore.score;
-                }
-                topMoveScores.add(moveScore);
-            }
-        }
-        return topMoveScores.get(ThreadLocalRandom.current().nextInt(topMoveScores.size())).move;
-    }
-
-    private GomokuBasePieceEntity[][] cloneBoard(GomokuBasePieceEntity[][] board) {
-        GomokuBasePieceEntity[][] clone = new GomokuBasePieceEntity[board.length][];
-        for (int i = 0; i < board.length; i++) {
-            clone[i] = board[i].clone();
-        }
-        return clone;
-    }
-
-
-    private int minimax(GomokuBasePieceEntity[][] board, int depth, boolean isMaximizing, int alpha, int beta) {
-        if (depth == 0 || isGameOver(board)) {
-            return evaluateBoard(board);
-        }
-
-        if (isMaximizing) {
-            int maxEval = Integer.MIN_VALUE;
-            Set<int[]> candidatePositions = getCandidatePositions(board, getMoveHistory(board));
-
-            for (int[] pos : candidatePositions) {
-                int row = pos[0];
-                int col = pos[1];
-                if (board[row][col] == null) {
-                    board[row][col] = this.temporaryWhitePiece;
-                    int eval = minimax(board, depth - 1, false, alpha, beta);
-                    board[row][col] = null; // 回溯
-                    maxEval = Math.max(maxEval, eval);
-                    alpha = Math.max(alpha, eval);
-                    if (beta <= alpha) {
-                        break; // β 剪枝
-                    }
-                }
-            }
-            return maxEval;
-        } else {
-            int minEval = Integer.MAX_VALUE;
-            Set<int[]> candidatePositions = getCandidatePositions(board, getMoveHistory(board));
-
-            for (int[] pos : candidatePositions) {
-                int row = pos[0];
-                int col = pos[1];
-                if (board[row][col] == null) {
-                    board[row][col] = this.temporaryBlackPiece;
-                    int eval = minimax(board, depth - 1, true, alpha, beta);
-                    board[row][col] = null; // 回溯
-                    minEval = Math.min(minEval, eval);
-                    beta = Math.min(beta, eval);
-                    if (beta <= alpha) {
-                        break; // α 剪枝
-                    }
-                }
-            }
-            return minEval;
-        }
+    int chooseMove(GomokuPosition position) {
+        return new Search(position).bestMove();
     }
 
     public List<int[]> getMoveHistory(GomokuBasePieceEntity[][] board) {
-        ArrayList<int[]> cacheMoveHistory = new ArrayList<>();
-        for (int i = 0; i < boardSize; i++) {
-            for (int j = 0; j < boardSize; j++) {
-                if (this.board[i][j] != null) {
-                    cacheMoveHistory.add(new int[]{i, j});
+        List<int[]> moves = new ArrayList<>();
+        for (int row = 0; row < board.length; row++) {
+            for (int col = 0; col < board[row].length; col++) {
+                if (board[row][col] != null) {
+                    moves.add(new int[]{row, col});
                 }
             }
         }
-        return cacheMoveHistory;
+        return moves;
     }
 
-    private boolean isGameOver(GomokuBasePieceEntity[][] board) {
-        boolean hasEmpty = false;
-        for (int i = 0; i < board.length; i++) {
-            for (int j = 0; j < board[i].length; j++) {
-                if (board[i][j] != null) {
-                    hasEmpty = true;
-                    if (checkWin(board, i, j, board[i][j].getType())) {
-                        return true;
+    static final class Search {
+        private final GomokuPosition position;
+        private final int[][] moves = new int[MAX_PLY + 1][ROOT_CANDIDATES];
+        private final int[][] priorities = new int[MAX_PLY + 1][ROOT_CANDIDATES];
+        private final boolean[] losingMoves;
+        private final long[][] keys;
+        private final Entry[] table = new Entry[TABLE_SIZE];
+        private final Set<Long> forcingPositions = new HashSet<>();
+        private long hash;
+        private int rootMove = NO_MOVE;
+        private int preferredMove = NO_MOVE;
+        private int nodes;
+        private int forcingNodes;
+
+        Search(GomokuPosition position) {
+            this.position = position;
+            this.losingMoves = new boolean[position.area];
+            this.keys = new long[OPPONENT + 1][position.area];
+            SplittableRandom random = new SplittableRandom(0);
+            for (int side = AI; side <= OPPONENT; side++) {
+                for (int move = 0; move < position.area; move++) {
+                    keys[side][move] = random.nextLong();
+                }
+            }
+        }
+
+        int bestMove() {
+            int win = position.winningMove(AI);
+            if (win != NO_MOVE) {
+                return win;
+            }
+            int block = position.winningMove(OPPONENT);
+            if (block != NO_MOVE) {
+                return block;
+            }
+            int forcedWin = findForcingWin(AI);
+            if (forcedWin != NO_MOVE) {
+                return forcedWin;
+            }
+
+            preferredMove = findForcingWin(OPPONENT);
+            // 每轮优先搜上次的最佳落点，达到节点上限时只取完整轮次的结果。
+            for (int depth = 2; depth <= SEARCH_DEPTH; depth += 2) {
+                int score = negamax(AI, depth, 0, -WIN, WIN);
+                if (nodes > NODE_LIMIT) {
+                    break;
+                }
+                if (rootMove != NO_MOVE && losingMoves[rootMove]) {
+                    return findAlternativeDefense();
+                }
+                preferredMove = rootMove;
+                if (score >= WIN - MAX_PLY || rootMove == NO_MOVE) {
+                    break;
+                }
+            }
+            return preferredMove;
+        }
+
+        // 首批候选全部允许对手连续冲四时，低分甚至零分的空点也可能是唯一防守点。
+        private int findAlternativeDefense() {
+            int unverified = NO_MOVE;
+            for (int move = 0; move < position.area; move++) {
+                if (!position.empty(move) || losingMoves[move]) {
+                    continue;
+                }
+                position.play(move, AI);
+                int forcedWin = findForcingWin(OPPONENT);
+                position.undo(move);
+                if (forcedWin != NO_MOVE) {
+                    continue;
+                }
+                if (!forcingSearchTruncated()) {
+                    return move;
+                }
+                if (unverified == NO_MOVE) {
+                    unverified = move;
+                }
+            }
+            return unverified != NO_MOVE ? unverified : rootMove;
+        }
+
+        private int findForcingWin(int side) {
+            // 两轮共用节点预算，先查短杀，避免某条长分支耗尽全部额度。
+            forcingNodes = 0;
+            forcingPositions.clear();
+            int win = forcingWin(side, SHORT_FORCING_MOVES, 0L);
+            if (win != NO_MOVE || forcingNodes < SHORT_FORCING_MOVES || forcingSearchTruncated()) {
+                return win;
+            }
+            forcingPositions.clear();
+            return forcingWin(side, MAX_FORCING_MOVES, 0L);
+        }
+
+        private boolean forcingSearchTruncated() {
+            return forcingNodes > FORCING_NODE_LIMIT;
+        }
+
+        // 只沿冲四和唯一挡点追算。挡子也可能反冲四，下一轮必须先解掉它。
+        private int forcingWin(int side, int remaining, long forcingHash) {
+            // 同一组冲四和挡子可以按不同次序落下，得到相同局面时剩余深度也相同。
+            if (!forcingPositions.add(forcingHash) || ++forcingNodes > FORCING_NODE_LIMIT) {
+                return NO_MOVE;
+            }
+            int opponent = other(side);
+            int block = NO_MOVE;
+            int threats = 0;
+            int fork = NO_MOVE;
+            for (int move = 0; move < position.area; move++) {
+                if (!position.empty(move)) {
+                    continue;
+                }
+                if (position.score(move, side) >= FIVE) {
+                    return move;
+                }
+                if (position.score(move, opponent) >= FIVE) {
+                    block = move;
+                    threats++;
+                }
+                if (position.score(move, side) >= OPEN_FOUR) {
+                    fork = move;
+                }
+            }
+            if (threats > 1) {
+                return NO_MOVE;
+            }
+            if (block == NO_MOVE && fork != NO_MOVE) {
+                return fork;
+            }
+            if (block != NO_MOVE && position.score(block, side) >= OPEN_FOUR) {
+                return block;
+            }
+            if (remaining == 1) {
+                return NO_MOVE;
+            }
+            for (int move = 0; move < position.area; move++) {
+                if (!position.empty(move) || (block != NO_MOVE && move != block)
+                        || position.score(move, side) < FOUR) {
+                    continue;
+                }
+                position.play(move, side);
+                int reply = position.winningMove(side);
+                position.play(reply, opponent);
+                long nextHash = forcingHash ^ keys[side][move] ^ keys[opponent][reply];
+                int continuation = forcingWin(side, remaining - 1, nextHash);
+                position.undo(reply);
+                position.undo(move);
+                if (continuation != NO_MOVE) {
+                    return move;
+                }
+                if (forcingSearchTruncated()) {
+                    break;
+                }
+            }
+            return NO_MOVE;
+        }
+
+        private int negamax(int side, int depth, int ply, int alpha, int beta) {
+            if (++nodes > NODE_LIMIT) {
+                return 0;
+            }
+            // 每次决策独享置换表，哈希只需记录相对于初始棋盘的落子。
+            int slot = (int) hash & (TABLE_SIZE - 1);
+            Entry cached = table[slot];
+            int preferred = NO_MOVE;
+            if (cached != null && cached.hash == hash) {
+                preferred = cached.move;
+                if (cached.depth == depth && (cached.bound == Bound.EXACT
+                        || (cached.bound == Bound.LOWER && cached.score >= beta)
+                        || (cached.bound == Bound.UPPER && cached.score <= alpha))) {
+                    return cached.score;
+                }
+            }
+            if (ply == 0) {
+                preferred = preferredMove;
+            }
+            int opponent = other(side);
+            int block = NO_MOVE;
+            int threats = 0;
+            int fork = NO_MOVE;
+            int count = 0;
+            int attackSum = 0;
+            int defenseSum = 0;
+            int bestAttack = 0;
+            boolean leaf = depth <= 0 || ply == MAX_PLY;
+            for (int move = 0; move < position.area; move++) {
+                if (!position.empty(move)) {
+                    continue;
+                }
+                int attack = position.score(move, side);
+                int defense = position.score(move, opponent);
+                if (attack >= FIVE) {
+                    if (ply == 0) {
+                        rootMove = move;
                     }
+                    return WIN - ply;
+                }
+                if (defense >= FIVE) {
+                    block = move;
+                    threats++;
+                }
+                if (attack >= OPEN_FOUR) {
+                    fork = move;
+                }
+                if (leaf) {
+                    attackSum += attack;
+                    defenseSum += defense;
+                    bestAttack = Math.max(bestAttack, attack);
+                } else if (attack + defense > 0) {
+                    int priority = 2 * attack + defense;
+                    if (move == preferred) {
+                        priority += OPEN_FOUR;
+                    }
+                    count = insert(ply, count, move, priority);
                 }
             }
-        }
-        return !hasEmpty;
-    }
 
-    private int evaluateBoard(GomokuBasePieceEntity[][] board) {
-        //this.getMoveHistory(board);
-        int aiScore = 0;
-        int humanScore = 0;
-
-        for (int i = 0; i < boardSize; i++) {
-            for (int j = 0; j < boardSize; j++) {
-                if (board[i][j] == null) {
-                    // 评估 AI 在该位置落子的分数
-                    aiScore += evaluatePosition(board, i, j, this.temporaryWhitePiece);
-                    // 评估玩家在该位置落子的分数
-                    humanScore += evaluatePosition(board, i, j, this.temporaryBlackPiece);
+            if (threats > 1) {
+                return -WIN + ply + 1;
+            }
+            if (block == NO_MOVE && fork != NO_MOVE) {
+                return WIN - ply - 2;
+            }
+            if (ply == MAX_PLY || (leaf && block == NO_MOVE)) {
+                return attackSum - defenseSum + bestAttack;
+            }
+            if (block != NO_MOVE) {
+                moves[ply][0] = block;
+                count = 1;
+            } else if (count == 0) {
+                if (ply == 0) {
+                    rootMove = MediumAI.bestMove(position);
+                }
+                return 0;
+            }
+            int nextDepth = block == NO_MOVE ? depth - 1 : depth;
+            int originalAlpha = alpha;
+            int best = -WIN;
+            int bestMove = NO_MOVE;
+            for (int i = 0; i < count; i++) {
+                int move = moves[ply][i];
+                position.play(move, side);
+                hash ^= keys[side][move];
+                if (ply == 0 && depth == 2 && preferredMove != NO_MOVE) {
+                    losingMoves[move] = findForcingWin(opponent) != NO_MOVE;
+                }
+                int score = ply == 0 && losingMoves[move] ? -WIN + 1
+                        : -negamax(opponent, nextDepth, ply + 1, -beta, -alpha);
+                hash ^= keys[side][move];
+                position.undo(move);
+                if (nodes > NODE_LIMIT) {
+                    return 0;
+                }
+                if (score > best) {
+                    best = score;
+                    bestMove = move;
+                }
+                alpha = Math.max(alpha, best);
+                if (alpha >= beta) {
+                    break;
                 }
             }
-        }
-
-        // 综合得分，AI 得分减去人类得分乘以防守权重
-        return aiScore - (int) (humanScore * DEFENSE_WEIGHT);
-    }
-
-    private static class MoveScore {
-        int[] move;
-        int score;
-
-        MoveScore(int[] move, int score) {
-            this.move = move;
-            this.score = score;
-        }
-    }
-
-    @Override
-    public void close() {
-        executorService.shutdown();
-        try {
-            if (!executorService.awaitTermination(800, TimeUnit.MILLISECONDS)) {
-                executorService.shutdownNow();
+            if (ply == 0) {
+                rootMove = bestMove;
             }
-        } catch (InterruptedException e) {
-            executorService.shutdownNow();
-            Thread.currentThread().interrupt();
+            Bound bound = best <= originalAlpha ? Bound.UPPER : best >= beta ? Bound.LOWER : Bound.EXACT;
+            table[slot] = new Entry(hash, depth, bestMove, best, bound);
+            return best;
         }
-        super.close();
-    }
 
+        private enum Bound { EXACT, LOWER, UPPER }
+
+        private record Entry(long hash, int depth, int move, int score, Bound bound) {}
+
+        private int insert(int ply, int count, int move, int priority) {
+            int limit = ply == 0 ? ROOT_CANDIDATES : CANDIDATES;
+            int rank = priority * position.area - position.distanceToCenter(move);
+            int index = count;
+            while (index > 0 && rank > priorities[ply][index - 1]) {
+                if (index < limit) {
+                    priorities[ply][index] = priorities[ply][index - 1];
+                    moves[ply][index] = moves[ply][index - 1];
+                }
+                index--;
+            }
+            if (index < limit) {
+                moves[ply][index] = move;
+                priorities[ply][index] = rank;
+            }
+            return Math.min(limit, count + 1);
+        }
+    }
 }
