@@ -1,0 +1,17 @@
+{
+	"format_version": 2,
+	"header": {
+		"name": "五子棋行为包",
+		"description": "五子棋自定义实体的行为定义",
+		"uuid": "b239bbbb-d892-4c29-8714-c3be53a23608",
+		"version": [ 0, 0, 1 ],
+		"min_engine_version": [ 1, 21, 0 ]
+	},
+	"modules": [
+		{
+			"type": "data",
+			"uuid": "af38ca99-cbf5-4c55-a478-5d1529490bd2",
+			"version": [ 0, 0, 1 ]
+		}
+	]
+}

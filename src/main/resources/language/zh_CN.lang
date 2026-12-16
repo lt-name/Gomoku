@@ -37,4 +37,4 @@ gomoku.game.opponent_gave_up=对手放弃了
 # AI 难度
 gomoku.ai.easy=简单
 gomoku.ai.medium=中等
-gomoku.ai.hard=困难(实验性)
+gomoku.ai.hard=困难

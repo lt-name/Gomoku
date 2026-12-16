@@ -36,4 +36,4 @@ gomoku.game.opponent_gave_up=Your opponent gave up
 # AI difficulty
 gomoku.ai.easy=Easy
 gomoku.ai.medium=Medium
-gomoku.ai.hard=Hard (Experimental)
+gomoku.ai.hard=Hard

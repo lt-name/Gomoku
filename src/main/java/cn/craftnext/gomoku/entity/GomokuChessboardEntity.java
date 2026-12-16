@@ -93,10 +93,6 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         this.gameMode = nbt.getInt("gameMode");
         this.aiType = AIManager.normalizeAIId(nbt.getString("aiType"));
 
-        this.setNameTag("");
-        this.setNameTagAlwaysVisible(false);
-        this.setNameTagVisible(false);
-
         //以棋盘中心开始，生成15*15的棋子放置坐标
         Position add = this.getPosition().add(0, HEIGHT, 0);
         Vector3 center = new Vector3(add.getX(), add.getY(), add.getZ()); //避免使用Position
@@ -189,15 +185,15 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         this.blackPlayer = blackPlayer;
 
         this.blackBasket.setNameTag(I18n.tr(blackPlayer, "gomoku.board.current_player", blackPlayer.getName()));
-        this.blackBasket.setNameTagAlwaysVisible(true);
         this.blackBasket.setNameTagVisible(true);
+        this.blackBasket.setNameTagAlwaysVisible(true);
 
         if (this.gameMode == 1) {
             this.checkAI();
             this.whiteBasket.setNameTag(I18n.tr(blackPlayer, "gomoku.board.current_player_ai",
                     I18n.tr(blackPlayer, "gomoku.ai." + this.aiType)));
-            this.whiteBasket.setNameTagAlwaysVisible(true);
             this.whiteBasket.setNameTagVisible(true);
+            this.whiteBasket.setNameTagAlwaysVisible(true);
         }
     }
 
@@ -208,8 +204,8 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
         this.whitePlayer = whitePlayer;
 
         this.whiteBasket.setNameTag(I18n.tr(whitePlayer, "gomoku.board.current_player", whitePlayer.getName()));
-        this.whiteBasket.setNameTagAlwaysVisible(true);
         this.whiteBasket.setNameTagVisible(true);
+        this.whiteBasket.setNameTagAlwaysVisible(true);
     }
 
     /**
@@ -443,7 +439,6 @@ public class GomokuChessboardEntity extends Entity implements CustomEntity {
             if (this.showMessageTick <= 0) {
                 this.setNameTag("");
                 this.setNameTagVisible(false);
-                this.setNameTagAlwaysVisible(false);
             }
         }
 
